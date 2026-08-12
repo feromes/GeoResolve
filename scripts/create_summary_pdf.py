@@ -62,18 +62,25 @@ def build_pdf() -> Path:
     story = [
         Paragraph("GeoResolve", title),
         Paragraph("Nova ferramenta de geocodificação para o agente da PCC5978", subtitle),
-        Paragraph("Objetivo da atividade", heading),
+        Paragraph("Problema e objetivo", heading),
         Paragraph(
-            "Foi adicionada ao agente fornecido na disciplina uma nova ferramenta, "
-            "<b>geocode_address</b>, capaz de recuperar coordenadas de endereços da cidade "
-            "de São Paulo. O SYSTEM_PROMPT informa ao modelo quando usá-la e a ferramenta "
-            "foi registrada na lista de tools, cumprindo os dois requisitos apresentados em aula.", body),
+            "Endereços reais apresentam abreviações, acentos ausentes, erros de digitação e "
+            "componentes em ordens diferentes. Para ligar esse texto a coordenadas conhecidas, "
+            "foi adicionada ao agente da disciplina a ferramenta <b>geocode_address</b>. O "
+            "SYSTEM_PROMPT informa quando usá-la e a função foi registrada na lista de tools, "
+            "cumprindo os requisitos apresentados em aula.", body),
         Paragraph("Como foi implementado", heading),
         Paragraph(
             "O protótipo utiliza uma amostra deduplicada de 20 mil endereços do Cadastro Fiscal "
             "do IPTU 2021. A consulta é normalizada (acentos, caixa e tipos de logradouro), passa "
             "por uma pré-seleção lexical e recebe um ranking de similaridade. O resultado devolve "
             "até cinco candidatos com SQLC, endereço, CEP, latitude, longitude e escore.", body),
+        Paragraph("Por que usar uma LLM local?", heading),
+        Paragraph(
+            "A LLM não gera coordenadas: ela interpreta a pergunta, decide quando chamar a "
+            "ferramenta e comunica seu resultado. O Qwen 3.5 (0.8B) via Ollama mantém a execução "
+            "local, reduz exposição de dados, evita dependência de API comercial e favorece "
+            "experimentos reproduzíveis e de baixo custo.", body),
     ]
 
     overall = report["overall"]
@@ -92,22 +99,24 @@ def build_pdf() -> Path:
         ("GRID", (0, 0), (-1, -1), 0.4, colors.white),
     ]))
     story.extend([
-        Paragraph("Validação inicial", heading), table, Spacer(1, 2 * mm),
+        Paragraph("Validação funcional inicial", heading), table, Spacer(1, 2 * mm),
         Paragraph(
             f"Foram avaliados {report['addresses']} endereços, cada um em cinco formas: original, "
             "sem acentos, sem CEP, ordem invertida e com erro simples de digitação. Os resultados "
             "acima correspondem a recuperação dentro da amostra conhecida; portanto demonstram "
-            "funcionamento e robustez básica, não desempenho sobre endereços inéditos.", note),
+            "funcionamento e robustez básica, não generalização para endereços inéditos. Aumentar "
+            "apenas o N dessa mesma amostra mede escala, mas não remove esse viés.", note),
         Paragraph("Demonstração de ponta a ponta", heading),
         Paragraph(
-            "Com o modelo local Qwen 3.5 (0.8B), a pergunta por latitude e longitude fez o agente "
+            "A pergunta por latitude e longitude fez o agente "
             "selecionar autonomamente a nova ferramenta. Para Rua São Caetano, 27 - CEP 01104-001, "
             "o primeiro candidato retornou latitude -23,5343786 e longitude -46,6327215.", body),
         Paragraph("Entregáveis e reprodutibilidade", heading),
         Paragraph(
-            "O repositório inclui o agente adaptado, o núcleo de busca, testes automatizados, "
-            "o avaliador, um notebook para experimentos e instruções de execução. Ollama, Qwen e "
-            "nomic-embed-text rodam localmente; bases integrais, certificados e credenciais não são versionados.", body),
+            "Código, notebook, testes, instruções e resultados: "
+            "<link href='https://github.com/feromes/GeoResolve' color='#147D92'>"
+            "github.com/feromes/GeoResolve</link>. Bases integrais, certificados e credenciais "
+            "não são versionados.", body),
         Spacer(1, 2 * mm),
         Paragraph(
             "Fonte dos endereços: geoinfo-smdu/cadastro-fiscal, arquivo "
@@ -119,4 +128,3 @@ def build_pdf() -> Path:
 
 if __name__ == "__main__":
     print(build_pdf())
-

@@ -2,7 +2,74 @@
 
 Protótipo experimental de recuperação de endereços para geocodificação com dados abertos.
 
-O objetivo imediato é a Sprint 0 da PCC5978: acrescentar uma ferramenta de geocodificação ao agente fornecido na disciplina. O protótipo usa uma pequena amostra do Cadastro Fiscal de São Paulo e mantém o mecanismo de busca separado do agente para que possa ser testado sem Ollama.
+**Repositório:** [github.com/feromes/GeoResolve](https://github.com/feromes/GeoResolve)
+
+O objetivo imediato é a Sprint 0 da PCC5978: acrescentar uma ferramenta de
+geocodificação ao agente fornecido na disciplina. O protótipo usa uma pequena
+amostra do Cadastro Fiscal de São Paulo e mantém o mecanismo de busca separado
+do agente para que possa ser testado sem Ollama.
+
+## Problema
+
+Endereços reais raramente chegam em uma forma única e padronizada. Abreviações,
+acentos ausentes, erros de digitação, CEP incompleto e alterações na ordem dos
+componentes dificultam a ligação entre um texto informado pelo usuário e um
+registro que possua coordenadas conhecidas. Geocodificadores completos resolvem
+esse problema com grandes bases, parsers, índices e regras de ranking; para a
+atividade, investigamos uma versão pequena, local e reproduzível desse fluxo.
+
+O GeoResolve separa duas responsabilidades:
+
+1. o mecanismo de recuperação normaliza a consulta e classifica candidatos;
+2. a LLM interpreta o pedido em linguagem natural, decide quando geocodificar e
+   apresenta o resultado da ferramenta ao usuário.
+
+## Por que uma LLM local?
+
+A LLM não inventa coordenadas nem substitui o índice de endereços. Ela funciona
+como orquestradora das ferramentas do agente. O uso local com Ollama foi escolhido
+porque segue a arquitetura apresentada na disciplina e oferece execução offline,
+maior controle sobre os dados enviados ao modelo, custo marginal baixo para
+experimentos repetidos e reprodutibilidade sem depender de uma API comercial.
+Nesta Sprint, o modelo utilizado é o `qwen3.5:0.8b`.
+
+## O que foi alterado no agente da disciplina
+
+A nova função recebe um endereço livre, consulta o mecanismo local e devolve até
+cinco candidatos em JSON:
+
+```python
+@tool
+def geocode_address(address: str) -> str:
+    """Find likely geographic coordinates for an address in Sao Paulo."""
+    candidates = get_address_geocoder().search(address, limit=5)
+    return json.dumps(
+        {"query": address, "candidates": candidates},
+        ensure_ascii=False,
+    )
+```
+
+Ela foi registrada entre as ferramentas disponíveis para o agente:
+
+```python
+tools = [
+    current_time,
+    word_count,
+    geocode_address,
+    read_and_analyze_mqtt,
+]
+```
+
+O `SYSTEM_PROMPT` também passou a informar quando utilizá-la:
+
+```python
+"Use geocode_address when the user asks to locate an address "
+"or obtain coordinates."
+```
+
+Assim, uma pergunta como `Qual é a latitude e longitude da Rua São Caetano, 27?`
+faz o Qwen selecionar autonomamente `geocode_address`, receber os candidatos e
+formular a resposta final.
 
 ## Estrutura
 
@@ -57,13 +124,20 @@ em outro, execute:
 .venv/bin/python pcc5978_agent.py
 ```
 
-## Resultados da Sprint 0
+## Validação funcional da Sprint 0
 
-O benchmark reproduzível em `results/evaluation.json` contém 250 consultas:
+O teste reproduzível em `results/evaluation.json` contém 250 consultas:
 50 endereços em cinco formas (original, sem acentos, sem CEP, ordem invertida
 e erro simples de digitação). O protótipo obteve 100% Top-1 e Top-5, com tempo
 médio de aproximadamente 57 ms. Esses números medem recuperação dentro da
-amostra conhecida e não representam ainda desempenho sobre endereços inéditos.
+amostra conhecida. Portanto, são uma verificação funcional e de robustez básica,
+não um benchmark de generalização.
+
+Aumentar apenas o número de registros dessa mesma amostra ajuda a medir escala e
+latência, mas não remove esse viés. Uma avaliação comparável a geocodificadores
+como Pelias exigirá um conjunto independente de consultas com coordenadas de
+referência, cobertura geográfica equivalente e as mesmas métricas de distância,
+Top-k, taxa de cobertura e tempo de resposta para todos os sistemas.
 
 ## Fonte dos endereços
 
