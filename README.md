@@ -80,6 +80,9 @@ formular a resposta final.
 - `tests/`: testes do mecanismo de busca;
 - `evaluate.py`: benchmark reproduzível com endereços degradados;
 - `notebooks/georesolve_experiments.ipynb`: consultas e experimentos interativos;
+- `docs/DATA_SOURCES_BR.md`: catálogo de bases públicas brasileiras e plano de ingestão;
+- `docs/BENCHMARK_STRATEGY.md`: fontes independentes e protocolo de avaliação;
+- `data/catalog/datasets_br.csv`: inventário tabular das fontes pesquisadas;
 - `DECISIONS.md`: escopo congelado da Sprint 0.
 
 ## Preparação rápida
@@ -138,6 +141,13 @@ latência, mas não remove esse viés. Uma avaliação comparável a geocodifica
 como Pelias exigirá um conjunto independente de consultas com coordenadas de
 referência, cobertura geográfica equivalente e as mesmas métricas de distância,
 Top-k, taxa de cobertura e tempo de resposta para todos os sistemas.
+
+O levantamento de fontes nacionais e o desenho dessa próxima avaliação estão em
+[`docs/DATA_SOURCES_BR.md`](docs/DATA_SOURCES_BR.md) e
+[`docs/BENCHMARK_STRATEGY.md`](docs/BENCHMARK_STRATEGY.md). A recomendação atual
+é construir o índice nacional em camadas (CNEFE, Faces de Logradouros, cadastros
+municipais e OSM) e reservar ANP, CNES e municípios selecionados como conjuntos
+independentes de referência.
 
 ## Fonte dos endereços
 
