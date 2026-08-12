@@ -1,0 +1,50 @@
+{
+  "dataset": "/Users/fernandogomes/MacLab/GeoResolve/data/address_sample.csv",
+  "seed": 5978,
+  "addresses": 50,
+  "variants_per_address": 5,
+  "overall": {
+    "queries": 250,
+    "top1_accuracy": 1.0,
+    "top5_accuracy": 1.0,
+    "mean_ms": 57.424,
+    "median_ms": 38.604
+  },
+  "by_degradation": {
+    "original": {
+      "queries": 50,
+      "top1_accuracy": 1.0,
+      "top5_accuracy": 1.0,
+      "mean_ms": 67.493,
+      "median_ms": 43.45
+    },
+    "sem_acentos": {
+      "queries": 50,
+      "top1_accuracy": 1.0,
+      "top5_accuracy": 1.0,
+      "mean_ms": 68.134,
+      "median_ms": 44.165
+    },
+    "sem_cep": {
+      "queries": 50,
+      "top1_accuracy": 1.0,
+      "top5_accuracy": 1.0,
+      "mean_ms": 23.986,
+      "median_ms": 5.53
+    },
+    "ordem_invertida": {
+      "queries": 50,
+      "top1_accuracy": 1.0,
+      "top5_accuracy": 1.0,
+      "mean_ms": 62.009,
+      "median_ms": 39.168
+    },
+    "erro_digitacao": {
+      "queries": 50,
+      "top1_accuracy": 1.0,
+      "top5_accuracy": 1.0,
+      "mean_ms": 65.497,
+      "median_ms": 42.962
+    }
+  }
+}

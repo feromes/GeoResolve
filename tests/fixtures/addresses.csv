@@ -1,0 +1,5 @@
+sqlc,longitude,latitude,logradouro,numero,complemento,cep,uso
+001,-46.632862,-23.534356,R S Caetano,13,,01104-001,Loja
+002,-46.633000,-23.535000,Av Paulista,1578,,01310-200,Escritório
+003,-46.645000,-23.550000,R Augusta,2000,,01412-100,Residência
+

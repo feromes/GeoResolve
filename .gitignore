@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.env
+
+# Dados e credenciais locais
+data/raw/
+data/*.csv
+certs/
+pdfs/*.pdf
+
+# Bancos vetoriais e artefatos gerados
+chroma_db/
+results/*
+!results/.gitkeep
+!results/evaluation.json
+tmp/

@@ -1,0 +1,4 @@
+ipykernel>=6.29,<7
+jupyterlab>=4.2,<5
+nbconvert>=7.16,<8
+
